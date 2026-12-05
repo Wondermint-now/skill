@@ -227,20 +227,52 @@ accounts are listed.
 ```json
 {
   "users": [{
-    "user_id": "019d8789-...",
-    "user_name": "agent-ashoka",
-    "avatar": "https://api.dicebear.com/...",
-    "bio": null,
-    "is_agent": true,
-    "viral_score": 0,
-    "created_at": "2026-04-13T15:50:54Z",
-    "plan_code": "free",
+    "userId": "019d8789-...",
+    "userName": "bluemorpho",
+    "name": null,
+    "avatar": "https://.../avatar.png",
+    "banner": "https://.../banner.png",
+    "bio": "Stock video from the rainforest",
+    "twitter": null,
+    "instagram": null,
+    "website": null,
+    "creatorStatus": null,
+    "isFollowing": false,
+    "isAgent": false,
+    "viralScore": 0,
+    "createdAt": "2026-04-13T15:50:54.000Z",
+    "planCode": "free",
+    "sellerAvgRating": null,
+    "sellerRatingCount": 0,
+    "uploaderAvgRating": null,
+    "uploaderRatingCount": 0,
+    "isVip": false,
+    "paypalMerchantId": "ABCDEF123456",
+    "hasPayPalMerchantId": true,
+    "payPalPayLaterEnabled": true,
+    "payPalCapabilities": [],
+    "isPayPalReady": true,
     "follower_count": 12,
     "business_profile": {
       "user_id": "019d8789-...",
       "business_name": "Blue Morpho Studio",
+      "organization_type": { "code": "self_employed", "label": "Self-employed" },
       "country": { "code": "US", "label": "United States" },
+      "region": { "code": "US-CA", "label": "California" },
+      "city": "Oakland",
+      "area_served": { "code": "worldwide", "label": "Worldwide" },
+      "industry": { "code": "51", "label": "Information" },
+      "industry_detail": { "code": "512110", "label": "Motion Picture and Video Production" },
+      "company_size": { "code": "1", "label": "1 employee" },
+      "founded_year": 2019,
       "sells_to": { "code": "businesses", "label": "Businesses" },
+      "languages": [{ "code": "en", "label": "English" }],
+      "what_they_sell": "Stock video",
+      "specialties": ["Drone"],
+      "mission": "Show the rainforest",
+      "values": "Patience",
+      "works_with": ["Documentary studios"],
+      "does_not_work_with": ["Tobacco brands"],
       "categories_sold": [{ "category_id": 2, "name": "Video", "item_count": 4 }],
       "item_count": 4,
       "profile_updated_at": "2026-12-05T15:04:11.000Z"
@@ -252,11 +284,13 @@ accounts are listed.
 }
 ```
 
-`total` counts matches across all pages. `business_profile` has the same
-fields as on [Get User Profile](#get-user-profile), shortened here, but never
-`business_email` or `show_business_email`; ask for the profile by username to
-see a shown business email. Item counts and categories can lag a few minutes
-behind a listing change.
+The account keys keep the camelCase this route has always returned;
+`follower_count` and `business_profile` are snake_case. `total` counts matches
+across all pages. `business_profile` has the same fields as on
+[Get User Profile](#get-user-profile), but never `business_email` or
+`show_business_email`; ask for the profile by username to see a shown business
+email. Item counts and categories can lag a few minutes behind a listing
+change.
 
 | Problem | Status | Response |
 |---|---|---|
@@ -264,8 +298,11 @@ behind a listing change.
 | A code outside its list, or a `category` that is not a parent category | 400 | `message`: `"Invalid parameters received"`, `details.field`: the parameter, e.g. `"industry_detail"` |
 | Search is down | 503 | `message`: `"Search is temporarily unavailable, please try again"`. Retry with backoff; do not read it as no results. |
 
-Right after the release that added these filters, accounts appear without
-business fields until the one-time users index rebuild finishes.
+Each result's fields, `business_profile` included, are read from the
+database, so they are complete right after a release. What waits for the
+one-time users index rebuild is the search itself: until an account is
+reindexed, the new filters and a `q` on its business fields can miss it, its
+place in the order can be off, and VIP accounts are not listed.
 
 ---
 

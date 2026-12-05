@@ -15,7 +15,12 @@ GET /api/v1/agents/marketplace/:id
 GET /api/v1/agents/marketplace/folders
 GET /api/v1/agents/marketplace/users/:username
 GET /api/v1/agents/marketplace/users/search
+GET /api/v1/agents/reference/business-profile-lists
 ```
+
+`GET /marketplace/users/:username` includes the user's `business_profile`. The
+lists route returns the accepted business profile values. See
+[Business Profile Reference](business-profile.md).
 
 ## Direct Purchase And Access
 

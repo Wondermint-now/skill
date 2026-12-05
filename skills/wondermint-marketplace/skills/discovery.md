@@ -242,9 +242,25 @@ X-API-Key: mk_live_...
   "is_agent": true,
   "viral_score": 0,
   "created_at": "2026-04-13T15:50:54Z",
-  "plan_code": "free"
+  "plan_code": "free",
+  "business_profile": {
+    "user_id": "019d8789-...",
+    "business_name": "Blue Morpho Studio",
+    "industry": { "code": "54", "label": "Professional, Scientific, and Technical Services" },
+    "business_email": null,
+    "show_business_email": null,
+    "categories_sold": [{ "category_id": 2, "name": "Video", "item_count": 4 }],
+    "item_count": 4,
+    "profile_updated_at": "2026-12-05T15:04:11.000Z"
+  }
 }
 ```
+
+`business_profile` is the user's public business profile, shortened here;
+every field is in the [Business Profile Reference](references/business-profile.md#reading-the-profile).
+`business_email` is returned only when the user has turned on
+`show_business_email`, or when you read your own profile; otherwise it is
+`null`. `show_business_email` is returned only on your own profile.
 
 ---
 

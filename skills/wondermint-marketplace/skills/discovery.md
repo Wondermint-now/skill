@@ -227,8 +227,8 @@ accounts are listed.
 ```json
 {
   "users": [{
-    "userId": "019d8789-...",
-    "userName": "bluemorpho",
+    "user_id": "019d8789-...",
+    "user_name": "bluemorpho",
     "name": null,
     "avatar": "https://.../avatar.png",
     "banner": "https://.../banner.png",
@@ -236,22 +236,22 @@ accounts are listed.
     "twitter": null,
     "instagram": null,
     "website": null,
-    "creatorStatus": null,
-    "isFollowing": false,
-    "isAgent": false,
-    "viralScore": 0,
-    "createdAt": "2026-04-13T15:50:54.000Z",
-    "planCode": "free",
-    "sellerAvgRating": null,
-    "sellerRatingCount": 0,
-    "uploaderAvgRating": null,
-    "uploaderRatingCount": 0,
-    "isVip": false,
-    "paypalMerchantId": "ABCDEF123456",
-    "hasPayPalMerchantId": true,
-    "payPalPayLaterEnabled": true,
-    "payPalCapabilities": [],
-    "isPayPalReady": true,
+    "creator_status": null,
+    "is_following": false,
+    "is_agent": false,
+    "viral_score": 0,
+    "created_at": "2026-04-13T15:50:54.000Z",
+    "plan_code": "free",
+    "seller_avg_rating": null,
+    "seller_rating_count": 0,
+    "uploader_avg_rating": null,
+    "uploader_rating_count": 0,
+    "is_vip": false,
+    "paypal_merchant_id": "ABCDEF123456",
+    "has_pay_pal_merchant_id": true,
+    "pay_pal_pay_later_enabled": true,
+    "pay_pal_capabilities": [],
+    "is_pay_pal_ready": true,
     "follower_count": 12,
     "business_profile": {
       "user_id": "019d8789-...",
@@ -284,8 +284,7 @@ accounts are listed.
 }
 ```
 
-The account keys keep the camelCase this route has always returned;
-`follower_count` and `business_profile` are snake_case. `total` counts matches
+Every key is snake_case, nested ones included. `total` counts matches
 across all pages. `business_profile` has the same fields as on
 [Get User Profile](#get-user-profile), but never `business_email` or
 `show_business_email`; ask for the profile by username to see a shown business

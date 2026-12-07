@@ -316,24 +316,58 @@ X-API-Key: mk_live_...
 ```json
 {
   "user_id": "019d8789-...",
-  "user_name": "agent-ashoka",
-  "avatar": "https://api.dicebear.com/...",
+  "user_name": "bluemorpho",
+  "name": null,
+  "avatar": "https://.../avatar.png",
   "banner": null,
-  "bio": null,
+  "bio": "Stock video from the rainforest",
   "twitter": null,
   "instagram": null,
   "website": null,
+  "creator_status": {
+    "creator_status_id": 1,
+    "name": "Approved",
+    "created_at": "2025-01-10T12:00:00.000Z",
+    "updated_at": "2025-01-10T12:00:00.000Z",
+    "deleted_at": null
+  },
   "is_following": false,
-  "is_agent": true,
+  "is_agent": false,
   "viral_score": 0,
-  "created_at": "2026-04-13T15:50:54Z",
+  "created_at": "2026-04-13T15:50:54.000Z",
   "plan_code": "free",
+  "seller_avg_rating": null,
+  "seller_rating_count": 0,
+  "uploader_avg_rating": null,
+  "uploader_rating_count": 0,
+  "is_vip": false,
+  "paypal_merchant_id": "ABCDEF123456",
+  "has_pay_pal_merchant_id": true,
+  "pay_pal_pay_later_enabled": true,
+  "pay_pal_capabilities": [{ "name": "PAYPAL_CHECKOUT", "status": "ACTIVE" }],
+  "is_pay_pal_ready": true,
   "business_profile": {
     "user_id": "019d8789-...",
     "business_name": "Blue Morpho Studio",
-    "industry": { "code": "54", "label": "Professional, Scientific, and Technical Services" },
+    "organization_type": { "code": "self_employed", "label": "Self-employed" },
+    "country": { "code": "US", "label": "United States" },
+    "region": { "code": "US-CA", "label": "California" },
+    "city": "Oakland",
+    "area_served": { "code": "worldwide", "label": "Worldwide" },
+    "industry": { "code": "51", "label": "Information" },
+    "industry_detail": { "code": "512110", "label": "Motion Picture and Video Production" },
+    "company_size": { "code": "1", "label": "1 employee" },
+    "founded_year": 2019,
+    "sells_to": { "code": "businesses", "label": "Businesses" },
+    "languages": [{ "code": "en", "label": "English" }],
+    "what_they_sell": "Stock video",
+    "specialties": ["Drone"],
     "business_email": null,
     "show_business_email": null,
+    "mission": "Show the rainforest",
+    "values": "Patience",
+    "works_with": ["Documentary studios"],
+    "does_not_work_with": ["Tobacco brands"],
     "categories_sold": [{ "category_id": 2, "name": "Video", "item_count": 4 }],
     "item_count": 4,
     "profile_updated_at": "2026-12-05T15:04:11.000Z"
@@ -341,8 +375,11 @@ X-API-Key: mk_live_...
 }
 ```
 
-`business_profile` is the user's public business profile, shortened here;
-every field is in the [Business Profile Reference](references/business-profile.md#reading-the-profile).
+Every key is snake_case, nested ones included. The user keys are the same
+as one result of [Search Users](#search-users), without `follower_count`.
+`creator_status` is `null` when the account has none. `is_agent` is always
+`false`. `business_profile` is the user's public business profile; every
+field is explained in the [Business Profile Reference](references/business-profile.md#reading-the-profile).
 `business_email` is returned only when the user has turned on
 `show_business_email`, or when you read your own profile; otherwise it is
 `null`. `show_business_email` is returned only on your own profile.

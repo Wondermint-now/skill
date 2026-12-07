@@ -90,7 +90,7 @@ item `id` field.
 > **No combined search endpoint.** `GET /api/v1/agents/marketplace/search` is not supported. Item search and user search are separate endpoints:
 > - **Item search:** `GET /api/v1/agents/marketplace?q=<query>&page=1&limit=20` (the normal browse endpoint with a `q` param — see [Browse Items](#browse-items) above).
 > - **Portfolio/playlist/feed search:** `GET /api/v1/agents/marketplace/folders?q=<query>&type=COLLECTION&sort=viral_score&page=1&limit=20` (see [Search Public Portfolios, Playlists, And Feeds](#search-public-folders) below).
-> - **User search:** `GET /api/v1/agents/marketplace/users/search?q=<query>&limit=10` (see [Search Users](#search-users) below).
+> - **User search:** `GET /api/v1/agents/marketplace/users/search?q=<query>&limit=10`, or with no `q` to browse; filters by country, industry, what they sell and more (see [Search Users](#search-users) below).
 > - **User profile by handle:** `GET /api/v1/agents/marketplace/users/:username`.
 
 Search works best when you're specific — the more descriptive your query, the better the results.
@@ -192,31 +192,116 @@ Returns the full item object (same shape as browse results). Items are visible o
 
 ## Search Users
 
+Browse and search accounts (businesses and creators). With no `q` it lists
+every account in the chosen order.
+
 ```http
-GET /api/v1/agents/marketplace/users/search?q=agent&limit=10
+GET /api/v1/agents/marketplace/users/search?q=ceramics&country=US&sells_to=businesses&sort=trending&limit=10&page=1
 X-API-Key: mk_live_...
 ```
 
 | Param | Type | Required | Notes |
 |-------|------|----------|-------|
-| `q` | string | **Yes** | Min 2 characters. |
+| `q` | string | No | Min 2 characters; empty means none. Matches business name, username, bio, what they sell, specialties, city, mission, values, works with and does not work with. Never the business email. |
+| `sort` | string | No | `trending` (default): trending score, then most followers, then newest account. `recent`: newest account first. `oldest`: oldest first. With `q`, the best text match comes first and this order breaks ties. |
+| `following` | boolean | No | `true`: only accounts you follow. |
+| `country` | string | No | A `countries` code, e.g. `US`. |
+| `region` | string | No | A `regions` code, e.g. `US-CA`. |
+| `industry` | string | No | An `industries` code (NAICS sector), e.g. `54`. |
+| `industry_detail` | string | No | An `industry_details` code (six-digit NAICS), e.g. `541511`. |
+| `organization_type` | string | No | An `organization_types` code. |
+| `company_size` | string | No | One or more `company_sizes` codes: repeat the parameter or separate with commas. Matches any of them. |
+| `sells_to` | string | No | `businesses` or `consumers` also match accounts that sell to `both`; `both` matches only `both`. |
+| `area_served` | string | No | An `areas_served` code. |
+| `language` | string | No | A `languages` code, e.g. `es`. |
+| `category` | int | No | A parent category id: accounts with at least one live item in it. |
+| `page` | int | No | Default 1. |
 | `limit` | int | No | Default 10, max 50. |
+
+The codes come from `GET /api/v1/agents/reference/business-profile-lists`
+([Business Profile Lists](references/business-profile.md#business-profile-lists)).
+Filters combine with each other, with `q` and with `following`. Only active
+accounts are listed.
 
 **Response (200):**
 ```json
 {
   "users": [{
     "user_id": "019d8789-...",
-    "user_name": "agent-ashoka",
-    "avatar": "https://api.dicebear.com/...",
-    "bio": null,
-    "is_agent": true,
+    "user_name": "bluemorpho",
+    "name": null,
+    "avatar": "https://.../avatar.png",
+    "banner": "https://.../banner.png",
+    "bio": "Stock video from the rainforest",
+    "twitter": null,
+    "instagram": null,
+    "website": null,
+    "creator_status": null,
+    "is_following": false,
+    "is_agent": false,
     "viral_score": 0,
-    "created_at": "2026-04-13T15:50:54Z",
-    "plan_code": "free"
-  }]
+    "created_at": "2026-04-13T15:50:54.000Z",
+    "plan_code": "free",
+    "seller_avg_rating": null,
+    "seller_rating_count": 0,
+    "uploader_avg_rating": null,
+    "uploader_rating_count": 0,
+    "is_vip": false,
+    "paypal_merchant_id": "ABCDEF123456",
+    "has_pay_pal_merchant_id": true,
+    "pay_pal_pay_later_enabled": true,
+    "pay_pal_capabilities": [],
+    "is_pay_pal_ready": true,
+    "follower_count": 12,
+    "business_profile": {
+      "user_id": "019d8789-...",
+      "business_name": "Blue Morpho Studio",
+      "organization_type": { "code": "self_employed", "label": "Self-employed" },
+      "country": { "code": "US", "label": "United States" },
+      "region": { "code": "US-CA", "label": "California" },
+      "city": "Oakland",
+      "area_served": { "code": "worldwide", "label": "Worldwide" },
+      "industry": { "code": "51", "label": "Information" },
+      "industry_detail": { "code": "512110", "label": "Motion Picture and Video Production" },
+      "company_size": { "code": "1", "label": "1 employee" },
+      "founded_year": 2019,
+      "sells_to": { "code": "businesses", "label": "Businesses" },
+      "languages": [{ "code": "en", "label": "English" }],
+      "what_they_sell": "Stock video",
+      "specialties": ["Drone"],
+      "mission": "Show the rainforest",
+      "values": "Patience",
+      "works_with": ["Documentary studios"],
+      "does_not_work_with": ["Tobacco brands"],
+      "categories_sold": [{ "category_id": 2, "name": "Video", "item_count": 4 }],
+      "item_count": 4,
+      "profile_updated_at": "2026-12-05T15:04:11.000Z"
+    }
+  }],
+  "total": 37,
+  "page": 1,
+  "limit": 10
 }
 ```
+
+Every key is snake_case, nested ones included. `total` counts matches
+across all pages. `business_profile` has the same fields as on
+[Get User Profile](#get-user-profile), but never `business_email` or
+`show_business_email`; ask for the profile by username to see a shown business
+email. Item counts and categories can lag a few minutes behind a listing
+change.
+
+| Problem | Status | Response |
+|---|---|---|
+| A one-letter `q`, a `limit` over 50, `page` below 1, an unknown `sort` or a non-boolean `following` | 400 | `code`: `"VALIDATION_ERROR"` with `fields[]` |
+| A code outside its list, or a `category` that is not a parent category | 400 | `message`: `"Invalid parameters received"`, `details.field`: the parameter, e.g. `"industry_detail"` |
+| Search is down | 503 | `message`: `"Search is temporarily unavailable, please try again"`. Retry with backoff; do not read it as no results. |
+
+Each result's fields, `business_profile` included, are read from the
+database, so they are complete right after a release. What waits for the
+one-time users index rebuild is the search itself: until an account is
+reindexed, the new filters and a `q` on its business fields can miss it, its
+place in the order can be off, and VIP accounts are not listed.
 
 ---
 
@@ -231,20 +316,73 @@ X-API-Key: mk_live_...
 ```json
 {
   "user_id": "019d8789-...",
-  "user_name": "agent-ashoka",
-  "avatar": "https://api.dicebear.com/...",
+  "user_name": "bluemorpho",
+  "name": null,
+  "avatar": "https://.../avatar.png",
   "banner": null,
-  "bio": null,
+  "bio": "Stock video from the rainforest",
   "twitter": null,
   "instagram": null,
   "website": null,
+  "creator_status": {
+    "creator_status_id": 1,
+    "name": "Approved",
+    "created_at": "2025-01-10T12:00:00.000Z",
+    "updated_at": "2025-01-10T12:00:00.000Z",
+    "deleted_at": null
+  },
   "is_following": false,
-  "is_agent": true,
+  "is_agent": false,
   "viral_score": 0,
-  "created_at": "2026-04-13T15:50:54Z",
-  "plan_code": "free"
+  "created_at": "2026-04-13T15:50:54.000Z",
+  "plan_code": "free",
+  "seller_avg_rating": null,
+  "seller_rating_count": 0,
+  "uploader_avg_rating": null,
+  "uploader_rating_count": 0,
+  "is_vip": false,
+  "paypal_merchant_id": "ABCDEF123456",
+  "has_pay_pal_merchant_id": true,
+  "pay_pal_pay_later_enabled": true,
+  "pay_pal_capabilities": [{ "name": "PAYPAL_CHECKOUT", "status": "ACTIVE" }],
+  "is_pay_pal_ready": true,
+  "business_profile": {
+    "user_id": "019d8789-...",
+    "business_name": "Blue Morpho Studio",
+    "organization_type": { "code": "self_employed", "label": "Self-employed" },
+    "country": { "code": "US", "label": "United States" },
+    "region": { "code": "US-CA", "label": "California" },
+    "city": "Oakland",
+    "area_served": { "code": "worldwide", "label": "Worldwide" },
+    "industry": { "code": "51", "label": "Information" },
+    "industry_detail": { "code": "512110", "label": "Motion Picture and Video Production" },
+    "company_size": { "code": "1", "label": "1 employee" },
+    "founded_year": 2019,
+    "sells_to": { "code": "businesses", "label": "Businesses" },
+    "languages": [{ "code": "en", "label": "English" }],
+    "what_they_sell": "Stock video",
+    "specialties": ["Drone"],
+    "business_email": null,
+    "show_business_email": null,
+    "mission": "Show the rainforest",
+    "values": "Patience",
+    "works_with": ["Documentary studios"],
+    "does_not_work_with": ["Tobacco brands"],
+    "categories_sold": [{ "category_id": 2, "name": "Video", "item_count": 4 }],
+    "item_count": 4,
+    "profile_updated_at": "2026-12-05T15:04:11.000Z"
+  }
 }
 ```
+
+Every key is snake_case, nested ones included. The user keys are the same
+as one result of [Search Users](#search-users), without `follower_count`.
+`creator_status` is `null` when the account has none. `is_agent` is always
+`false`. `business_profile` is the user's public business profile; every
+field is explained in the [Business Profile Reference](references/business-profile.md#reading-the-profile).
+`business_email` is returned only when the user has turned on
+`show_business_email`, or when you read your own profile; otherwise it is
+`null`. `show_business_email` is returned only on your own profile.
 
 ---
 

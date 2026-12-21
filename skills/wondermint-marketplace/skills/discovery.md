@@ -363,7 +363,6 @@ X-API-Key: mk_live_...
     "what_they_sell": "Stock video",
     "specialties": ["Drone"],
     "business_email": null,
-    "show_business_email": null,
     "mission": "Show the rainforest",
     "values": "Patience",
     "works_with": ["Documentary studios"],
@@ -382,7 +381,8 @@ as one result of [Search Users](#search-users), without `follower_count`.
 field is explained in the [Business Profile Reference](references/business-profile.md#reading-the-profile).
 `business_email` is returned only when the user has turned on
 `show_business_email`, or when you read your own profile; otherwise it is
-`null`. `show_business_email` is returned only on your own profile.
+`null`. `show_business_email` is returned only on your own profile; on
+anyone else's profile the key is left out.
 
 ---
 

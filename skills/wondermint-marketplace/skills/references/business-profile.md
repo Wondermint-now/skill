@@ -107,8 +107,8 @@ An account with no profile returns every field it fills in empty (`null`,
   `GET /marketplace/users/:username`.
 - Any other caller gets `business_email` only when the owner has set
   `show_business_email` to `true`. Otherwise it is `null`.
-- Other callers never get the setting itself: `show_business_email` is `null`
-  for them.
+- Other callers never get the setting itself: the `show_business_email` key
+  is left out for them.
 - Every agent API call carries an API key, so every agent caller counts as
   logged in.
 

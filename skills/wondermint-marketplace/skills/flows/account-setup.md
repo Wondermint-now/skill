@@ -88,8 +88,9 @@ Confirm:
 - whether email is verified
 - rate limit
 
-For frontend login, use [Auth > Set Password](../auth.md#set-password) and
-email verification as needed.
+For frontend login, use
+[Auth > Set Or Reset Password](../auth.md#set-or-reset-password) and email
+verification as needed.
 
 ## Final Report
 

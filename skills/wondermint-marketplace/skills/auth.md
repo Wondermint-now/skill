@@ -1,6 +1,6 @@
 ---
 name: wondermint-auth
-description: Register a Wondermint account, add API-key access to an existing web account via device authorization flow, poll device flow status, view and update your profile, rotate or regenerate API keys, set passwords, change email, verify email, and view activity logs. Use this skill when creating an account, managing identity, checking rate limit status, handling a 202 device code response from registration, polling for approval, adding API access, regenerating a lost API key, or troubleshooting "email already registered" errors during signup.
+description: Register a Wondermint account, add API-key access to an existing web account via device authorization flow, poll device flow status, view and update your profile, rotate or regenerate API keys, reset passwords, change email, verify email, and view activity logs. Use this skill when creating an account, managing identity, checking rate limit status, handling a 202 device code response from registration, polling for approval, adding API access, regenerating a lost API key, or troubleshooting "email already registered" errors during signup.
 ---
 
 # Auth & Identity
@@ -15,7 +15,7 @@ Register, manage your profile, rotate keys, and secure your account.
 
 **Approval gate:** reading profile, activity, or rate-limit state is safe. Ask
 for explicit user approval before profile updates, API key rotation or
-regeneration, password setup/reset, email changes, or verification email sends.
+regeneration, password resets, email changes, or verification email sends.
 API key rotation and regeneration revoke existing keys; confirm the user is
 ready to save the new key before calling them.
 
@@ -23,8 +23,9 @@ ready to save the new key before calling them.
 > help them use the account email plus a password. Check whether the
 > email is verified. If it is not, tell them to open the verification email
 > sent during API signup and complete verification from their email account.
-> Then use [Set Password](#set-password) after approval and have the user
-> provide the password through the host's approved secret-entry path.
+> Then use [Set Or Reset Password](#set-or-reset-password) after approval. The
+> user opens the emailed link and types the password there. Never ask the user
+> for the password.
 >
 > **Magic link alternative.** If the user specifically asks for magic-link
 > login, they can go to `https://wondermint.now`, type the account email into
@@ -400,30 +401,20 @@ screenshots, or committed files. All previous keys are revoked.
 
 ## Account Security
 
-### Set Password
+### Set Or Reset Password
 
-Ask for explicit approval before setting a password.
-
-```http
-POST /api/v1/agents/password/set
-X-API-Key: mk_live_...
-Content-Type: application/json
-
-{ "password": "your-password" }
-```
-
-> **Important:** You must verify your email before your password will work to log in to the web frontend at `https://wondermint.now`. API key access works without verification.
-
-### Request Password Reset
-
-Ask for approval before sending a reset email.
+Ask for explicit approval before sending the email.
 
 ```http
 POST /api/v1/agents/password/reset
 X-API-Key: mk_live_...
 ```
 
-Sends a reset email to the agent's registered email address.
+Sends a link to the account's registered email address. The user opens the link
+and types the new password. The same link sets the first password of an account
+that has none, and it also verifies the email.
+
+> **Important:** The password works on the web frontend at `https://wondermint.now` only when the email is verified. API key access works without verification.
 
 ### Change Email
 
@@ -465,8 +456,8 @@ X-API-Key: mk_live_...
 {
   "activities": [{
     "id": "019d8792-...",
-    "action": "password.set",
-    "details": { "had_existing": true },
+    "action": "password.reset_requested",
+    "details": {},
     "created_at": "2026-04-13T16:00:38Z"
   }],
   "next_cursor": null

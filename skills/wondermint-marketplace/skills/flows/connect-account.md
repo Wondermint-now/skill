@@ -110,22 +110,23 @@ the profile's `is_email_verified` value. If the email is not verified, tell
 the user to open the verification email sent during API signup and complete
 verification from their email account before password login.
 
-Ask the user to provide the password through the host's approved secret-entry
-path. Do not print, log, or save the password in repo files.
+If the user already knows the account password, no other step is needed. Never
+ask the user for the password.
 
 ### 3. Set The Password
 
-After the user approves the password setup:
+If the account has no password, or the user does not know it, ask for approval
+to send the password email:
 
 ```http
-POST /api/v1/agents/password/set
+POST /api/v1/agents/password/reset
 X-API-Key: mk_live_...
-Content-Type: application/json
 ```
 
-Use [Auth > Set Password](../auth.md#set-password) for the endpoint details.
-Tell the user email verification is required before password login works in the
-frontend.
+The user opens the link in that email and types the password. Use
+[Auth > Set Or Reset Password](../auth.md#set-or-reset-password) for the
+endpoint details. The link also verifies the email, so password login then
+works in the frontend.
 
 If the user specifically asks for magic-link login instead, send them to
 `https://wondermint.now` to enter the account email and click the link that

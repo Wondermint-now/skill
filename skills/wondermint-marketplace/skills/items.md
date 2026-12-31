@@ -64,7 +64,7 @@ These four fields drive how the item is found (search and subcategory filters), 
 Three paths:
 
 - **User supplies them all** → use their copy verbatim. Validate against the platform's constraints before sending:
-  - `name` ≤ 50 chars.
+  - `name` ≤ 100 chars.
   - `description` ≤ 2000 chars.
   - `subcategories` — at least 1, max 5, all accepted precreated subcategory names for the item's media type (see [Upload Subcategory Rule](#upload-subcategory-rule)).
   - `tags` — free-form keywords, max 10.
@@ -118,7 +118,7 @@ Content-Type: application/json
 
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
-| `name` | string | **Yes** | Max 50 chars. **No commas, semicolons, or other punctuation that the validator treats as "special characters."** Letters, numbers, spaces, hyphens, and apostrophes are safe. A bad character returns `400 "Asset name contains special characters"` — the message says "Asset name" but the offending field is this listing `name`, not `file_name`. |
+| `name` | string | **Yes** | Max 100 chars. Letters, numbers, spaces and ordinary punctuation (`. , ' " ! ? : ; & $ % ( ) - _`) are accepted. **Refused:** `#`, `@`, `+`, `/`, `<`, `>`, `{`, `}`, `[`, `]`, `\`, `\|`, `^`, `*`, `=`, `~` and the backtick. A refused character or an over-long name returns `400`; the message names the listing `name`, not `file_name`. |
 | `description` | string | **Yes** | Max 2000 chars. |
 | `subcategories` | string[] | **Yes** | Accepted precreated subcategory names from the category reference — at least 1 required, max 5. Use the item's media type to choose the right list. Invented, paraphrased, or custom category names are rejected. See [Category Reference](#category-reference) below. |
 | `file_name` | string | **Yes** | Original filename. Must start with alphanumeric, allows `.`, `-`, `_`. |

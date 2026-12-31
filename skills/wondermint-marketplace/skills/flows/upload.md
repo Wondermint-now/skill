@@ -56,8 +56,8 @@ Upload the cover to `thumbnail_upload_url` before confirming the upload.
 
 Collect or draft:
 
-- `name`: max 50 characters; avoid punctuation that can trigger the special
-  character validator
+- `name`: max 100 characters; these characters are refused:
+  `` # @ + / < > { } [ ] \ | ^ * = ~ ` ``
 - `description`: max 2000 characters
 - `subcategories`: 1 to 5 accepted subcategory names from the precreated
   [Category Reference](../references/categories.md)
